@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>เกมคิดเลขเร็ว (Speed Math)</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #38bdf8;
+      --primary-hover: #0284c7;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Thai", sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #1e293b, var(--bg));
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 500px;
+      background: var(--card);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 20px;
+      padding: 28px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 1.8rem;
+      text-align: center;
+    }
+
+    .subtitle {
+      margin: 0 0 24px;
+      color: var(--muted);
+      text-align: center;
+      font-size: 0.95rem;
+    }
+
+    .screen {
+      display: none;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    .group {
+      margin-bottom: 20px;
+    }
+
+    .group-label {
+      display: block;
+      margin-bottom: 10px;
+      font-weight: 600;
+      color: #e2e8f0;
+      font-size: 0.95rem;
+    }
+
+    .option-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .option-btn {
+      padding: 12px 8px;
+      border-radius: 12px;
+      border: 1px solid var(--card-2);
+      background: rgba(15, 23, 42, 0.55);
+      color: var(--text);
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    .option-btn:hover {
+      border-color: var(--primary);
+    }
+
+    .option-btn.selected {
+      background: var(--primary);
+      color: #082f49;
+      border-color: var(--primary);
+    }
+
+    .primary-btn {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      background: var(--primary);
+      color: #082f49;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    .primary-btn:hover {
+      background: var(--primary-hover);
+      color: #ffffff;
+    }
+
+    .secondary-btn {
+      width: 100%;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--card-2);
+      background: transparent;
+      color: var(--text);
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 10px;
+      transition: 0.15s ease;
+    }
+
+    .secondary-btn:hover {
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .hud {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .hud-box {
+      background: rgba(15, 23, 42, 0.6);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .hud-title {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .hud-value {
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+
+    .hud-value.time-low {
+      color: var(--danger);
+    }
+
+    .question-box {
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 16px;
+      padding: 28px 16px;
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .question-text {
+      font-size: 2.3rem;
+      font-weight: 800;
+      letter-spacing: 1px;
+    }
+
+    .feedback {
+      min-height: 24px;
+      text-align: center;
+      font-weight: 600;
+      margin-bottom: 14px;
+      font-size: 0.95rem;
+    }
+
+    .feedback.ok {
+      color: var(--success);
+    }
+
+    .feedback.err {
+      color: var(--danger);
+    }
+
+    .answer-input {
+      width: 100%;
+      padding: 14px 16px;
+      font-size: 1.3rem;
+      font-weight: 700;
+      text-align: center;
+      border-radius: 12px;
+      border: 2px solid var(--card-2);
+      background: #0f172a;
+      color: var(--text);
+      outline: none;
+      margin-bottom: 14px;
+    }
+
+    .answer-input:focus {
+      border-color: var(--primary);
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin: 20px 0 24px;
+    }
+
+    .summary-card {
+      background: rgba(15, 23, 42, 0.65);
+      border-radius: 14px;
+      padding: 16px;
+      text-align: center;
+    }
+
+    .summary-card .label {
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-bottom: 6px;
+    }
+
+    .summary-card .val {
+      font-size: 1.45rem;
+      font-weight: 800;
+    }
+
+    .summary-card.highlight .val {
+      color: var(--primary);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- หน้าจอเริ่มต้น -->
+    <section id="start-screen" class="screen active">
+      <h1>เกมคิดเลขเร็ว</h1>
+      <p class="subtitle">เลือกระดับความยากและเวลาที่ต้องการ แล้วเริ่มแข่งกับเวลา</p>
+
+      <div class="group">
+        <span class="group-label">ระดับความยาก</span>
+        <div class="option-grid" id="difficulty-options">
+          <button type="button" class="option-btn selected" data-value="easy">ง่าย (+, -)</button>
+          <button type="button" class="option-btn" data-value="medium">ปานกลาง (+, -, ×)</button>
+          <button type="button" class="option-btn" data-value="hard">ยาก (+, -, ×, ÷)</button>
+        </div>
+      </div>
+
+      <div class="group">
+        <span class="group-label">เวลาในการเล่น</span>
+        <div class="option-grid" id="time-options">
+          <button type="button" class="option-btn" data-value="30">30 วิ</button>
+          <button type="button" class="option-btn selected" data-value="60">60 วิ</button>
+          <button type="button" class="option-btn" data-value="90">90 วิ</button>
+        </div>
+      </div>
+
+      <button type="button" class="primary-btn" id="start-btn">เริ่มเกม</button>
+    </section>
+
+    <!-- หน้าจอระหว่างเล่น -->
+    <section id="game-screen" class="screen">
+      <div class="hud">
+        <div class="hud-box">
+          <div class="hud-title">เวลาที่เหลือ</div>
+          <div class="hud-value" id="time-left">60</div>
+        </div>
+        <div class="hud-box">
+          <div class="hud-title">คะแนน</div>
+          <div class="hud-value" id="score">0</div>
+        </div>
+        <div class="hud-box">
+          <div class="hud-title">คอมโบ</div>
+          <div class="hud-value" id="combo">0</div>
+        </div>
+      </div>
+
+      <div class="question-box">
+        <div class="question-text" id="question-text">12 + 8 = ?</div>
+      </div>
+
+      <div class="feedback" id="feedback"></div>
+
+      <input
+        type="number"
+        id="answer-input"
+        class="answer-input"
+        placeholder="พิมพ์คำตอบแล้วกด Enter"
+        autocomplete="off"
+      />
+
+      <button type="button" class="primary-btn" id="submit-btn">ส่งคำตอบ</button>
+      <button type="button" class="secondary-btn" id="quit-btn">จบเกมและดูสรุป</button>
+    </section>
+
+    <!-- หน้าจอสรุปคะแนน -->
+    <section id="summary-screen" class="screen">
+      <h1>สรุปผลคะแนน</h1>
+      <p class="subtitle" id="summary-meta">ระดับ: ง่าย | เวลา: 60 วินาที</p>
+
+      <div class="summary-grid">
+        <div class="summary-card highlight">
+          <div class="label">คะแนนรวม</div>
+          <div class="val" id="final-score">0</div>
+        </div>
+        <div class="summary-card">
+          <div class="label">ความแม่นยำ</div>
+          <div class="val" id="final-accuracy">0%</div>
+        </div>
+        <div class="summary-card">
+          <div class="label">ตอบถูก / ทั้งหมด</div>
+          <div class="val" id="final-counts">0 / 0</div>
+        </div>
+        <div class="summary-card">
+          <div class="label">คอมโบสูงสุด</div>
+          <div class="val" id="final-max-combo">0</div>
+        </div>
+      </div>
+
+      <button type="button" class="primary-btn" id="play-again-btn">เล่นอีกครั้ง (ตั้งค่าเดิม)</button>
+      <button type="button" class="secondary-btn" id="home-btn">กลับไปหน้าเลือกระดับและเวลา</button>
+    </section>
+  </div>
+
+  <script>
+    const state = {
+      difficulty: "easy",
+      duration: 60,
+      timeLeft: 60,
+      score: 0,
+      combo: 0,
+      maxCombo: 0,
+      correctCount: 0,
+      totalAnswered: 0,
+      currentAnswer: 0,
+      timerId: null
+    };
+
+    const difficultyNames = {
+      easy: "ง่าย",
+      medium: "ปานกลาง",
+      hard: "ยาก"
+    };
+
+    const screens = {
+      start: document.getElementById("start-screen"),
+      game: document.getElementById("game-screen"),
+      summary: document.getElementById("summary-screen")
+    };
+
+    const timeLeftEl = document.getElementById("time-left");
+    const scoreEl = document.getElementById("score");
+    const comboEl = document.getElementById("combo");
+    const questionTextEl = document.getElementById("question-text");
+    const feedbackEl = document.getElementById("feedback");
+    const answerInputEl = document.getElementById("answer-input");
+
+    function showScreen(name) {
+      Object.values(screens).forEach((s) => s.classList.remove("active"));
+      screens[name].classList.add("active");
+    }
+
+    function randInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function setupOptionGroup(containerId, onSelect) {
+      const container = document.getElementById(containerId);
+      const buttons = container.querySelectorAll(".option-btn");
+      buttons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          buttons.forEach((b) => b.classList.remove("selected"));
+          btn.classList.add("selected");
+          onSelect(btn.dataset.value);
+        });
+      });
+    }
+
+    setupOptionGroup("difficulty-options", (val) => {
+      state.difficulty = val;
+    });
+
+    setupOptionGroup("time-options", (val) => {
+      state.duration = Number(val);
+    });
+
+    function generateQuestion() {
+      let a, b, op, ans, displayOp;
+
+      if (state.difficulty === "easy") {
+        op = Math.random() < 0.55 ? "+" : "-";
+        a = randInt(1, 25);
+        b = randInt(1, 25);
+        if (op === "-" && b > a) [a, b] = [b, a];
+        ans = op === "+" ? a + b : a - b;
+        displayOp = op;
+      } else if (state.difficulty === "medium") {
+        const ops = ["+", "-", "*"];
+        op = ops[randInt(0, ops.length - 1)];
+        if (op === "*") {
+          a = randInt(2, 12);
+          b = randInt(2, 12);
+          ans = a * b;
+          displayOp = "×";
+        } else {
+          a = randInt(10, 75);
+          b = randInt(5, 50);
+          if (op === "-" && b > a) [a, b] = [b, a];
+          ans = op === "+" ? a + b : a - b;
+          displayOp = op;
+        }
+      } else {
+        const ops = ["+", "-", "*", "/"];
+        op = ops[randInt(0, ops.length - 1)];
+        if (op === "/") {
+          b = randInt(2, 12);
+          ans = randInt(2, 15);
+          a = b * ans;
+          displayOp = "÷";
+        } else if (op === "*") {
+          a = randInt(6, 18);
+          b = randInt(3, 12);
+          ans = a * b;
+          displayOp = "×";
+        } else {
+          a = randInt(25, 150);
+          b = randInt(15, 120);
+          if (op === "-" && b > a) [a, b] = [b, a];
+          ans = op === "+" ? a + b : a - b;
+          displayOp = op;
+        }
+      }
+
+      state.currentAnswer = ans;
+      questionTextEl.textContent = `${a} ${displayOp} ${b} = ?`;
+      answerInputEl.value = "";
+      answerInputEl.focus();
+    }
+
+    function updateHud() {
+      timeLeftEl.textContent = state.timeLeft;
+      timeLeftEl.classList.toggle("time-low", state.timeLeft <= 10);
+      scoreEl.textContent = state.score;
+      comboEl.textContent = state.combo;
+    }
+
+    function startGame() {
+      clearInterval(state.timerId);
+      state.timeLeft = state.duration;
+      state.score = 0;
+      state.combo = 0;
+      state.maxCombo = 0;
+      state.correctCount = 0;
+      state.totalAnswered = 0;
+      feedbackEl.textContent = "";
+      feedbackEl.className = "feedback";
+
+      updateHud();
+      generateQuestion();
+      showScreen("game");
+
+      state.timerId = setInterval(() => {
+        state.timeLeft -= 1;
+        updateHud();
+        if (state.timeLeft <= 0) {
+          endGame();
+        }
+      }, 1000);
+    }
+
+    function checkAnswer() {
+      const raw = answerInputEl.value.trim();
+      if (raw === "") return;
+
+      const userAns = Number(raw);
+      state.totalAnswered += 1;
+
+      if (userAns === state.currentAnswer) {
+        state.correctCount += 1;
+        state.combo += 1;
+        if (state.combo > state.maxCombo) state.maxCombo = state.combo;
+
+        const diffMultiplier =
+          state.difficulty === "easy" ? 10 : state.difficulty === "medium" ? 15 : 20;
+        const comboBonus = Math.min(state.combo - 1, 5) * 2;
+        const earned = diffMultiplier + comboBonus;
+        state.score += earned;
+
+        feedbackEl.textContent = `ถูกต้อง! +${earned} คะแนน`;
+        feedbackEl.className = "feedback ok";
+      } else {
+        state.combo = 0;
+        feedbackEl.textContent = `ผิดนะ คำตอบที่ถูกคือ ${state.currentAnswer}`;
+        feedbackEl.className = "feedback err";
+      }
+
+      updateHud();
+      generateQuestion();
+    }
+
+    function endGame() {
+      clearInterval(state.timerId);
+      const accuracy =
+        state.totalAnswered > 0
+          ? Math.round((state.correctCount / state.totalAnswered) * 100)
+          : 0;
+
+      document.getElementById("summary-meta").textContent =
+        `ระดับ: ${difficultyNames[state.difficulty]} | เวลา: ${state.duration} วินาที`;
+      document.getElementById("final-score").textContent = state.score;
+      document.getElementById("final-accuracy").textContent = `${accuracy}%`;
+      document.getElementById("final-counts").textContent =
+        `${state.correctCount} / ${state.totalAnswered}`;
+      document.getElementById("final-max-combo").textContent = state.maxCombo;
+
+      showScreen("summary");
+    }
+
+    document.getElementById("start-btn").addEventListener("click", startGame);
+    document.getElementById("submit-btn").addEventListener("click", checkAnswer);
+    document.getElementById("quit-btn").addEventListener("click", endGame);
+    document.getElementById("play-again-btn").addEventListener("click", startGame);
+    document.getElementById("home-btn").addEventListener("click", () => {
+      clearInterval(state.timerId);
+      showScreen("start");
+    });
+
+    answerInputEl.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        checkAnswer();
+      }
+    });
+  </script>
+</body>
+</html>
